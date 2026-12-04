@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Builds
+.next/
+out/
+build/
+dist/
+target/
+**/target/
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+!backend/storage/credentials/cacert.pem
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.iml
+*.log
+
+# Misc
+.vercel/
+coverage/
+*.tsbuildinfo

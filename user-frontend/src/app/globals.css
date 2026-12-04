@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.home-reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.home-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.home-marquee {
+  overflow: hidden;
+  background: #191919;
+  color: #fff;
+  padding: 11px 0;
+  white-space: nowrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.home-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  animation: home-marquee 32s linear infinite;
+}
+
+.home-marquee-track span {
+  padding: 0 8px;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.home-marquee-dot {
+  display: inline-block;
+  margin: 0 18px;
+  font-size: 8px;
+  font-style: normal;
+  opacity: 0.55;
+}
+
+@keyframes home-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.home-cats {
+  padding: 8px 0 36px;
+}
+
+.home-cats-kicker {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-style: italic;
+}
+
+.home-cats-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 16px;
+}
+
+.home-cats-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.home-cats-card {
+  flex: 0 0 160px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f3f3;
+  color: #191919;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.home-cats-card:hover {
+  background: #191919;
+  color: #fff;
+  transform: translateY(-4px);
+}
+
+.home-cats.is-compact {
+  padding: 0 0 18px;
+}
+
+.home-cats.is-compact .home-cats-rail {
+  padding: 0;
+}
+
+.home-cats.is-compact .home-cats-card {
+  flex-basis: 128px;
+  height: 56px;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal,
+  .home-marquee-track {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
