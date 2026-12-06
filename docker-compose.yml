@@ -1,20 +1,20 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: vanna-postgres
+    container_name: clothesshop-postgres
     environment:
-      POSTGRES_DB: vanna
-      POSTGRES_USER: vanna
-      POSTGRES_PASSWORD: vanna
+      POSTGRES_DB: clothesshop
+      POSTGRES_USER: clothesshop
+      POSTGRES_PASSWORD: clothesshop
     ports:
       - "5433:5432"
     volumes:
-      - vanna_pg_data:/var/lib/postgresql/data
+      - clothesshop_pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vanna -d vanna"]
+      test: ["CMD-SHELL", "pg_isready -U clothesshop -d clothesshop"]
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  vanna_pg_data:
+  clothesshop_pg_data:
