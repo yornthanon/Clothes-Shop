@@ -7,36 +7,36 @@ function getOrderBadges(status) {
   const s = String(status || 'PENDING').toUpperCase();
   if (s === 'DELIVERED') {
     return {
-      payment: { label: 'Paid', cls: 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]' },
-      fulfillment: { label: 'Fulfilled', cls: 'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-white' },
-      shipping: { label: 'Delivered', cls: 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]' },
+      payment: { label: 'Paid', cls: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' },
+      fulfillment: { label: 'Fulfilled', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
+      shipping: { label: 'Delivered', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
     };
   }
   if (s === 'SHIPPED') {
     return {
-      payment: { label: 'Paid', cls: 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]' },
-      fulfillment: { label: 'Fulfilled', cls: 'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-white' },
-      shipping: { label: 'In transit', cls: 'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-white' },
+      payment: { label: 'Paid', cls: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' },
+      fulfillment: { label: 'Fulfilled', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
+      shipping: { label: 'In transit', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
     };
   }
   if (s === 'PAID') {
     return {
-      payment: { label: 'Paid', cls: 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]' },
-      fulfillment: { label: 'Unfulfilled', cls: 'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-white' },
-      shipping: { label: '-', cls: 'text-neutral-400 dark:text-neutral-500' },
+      payment: { label: 'Paid', cls: 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' },
+      fulfillment: { label: 'Unfulfilled', cls: 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300' },
+      shipping: { label: '-', cls: 'text-slate-400 dark:text-neutral-500' },
     };
   }
   if (s === 'CANCELLED') {
     return {
-      payment: { label: 'Cancelled', cls: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 border border-neutral-300 dark:border-neutral-700' },
-      fulfillment: { label: 'Cancelled', cls: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400' },
-      shipping: { label: 'Cancelled', cls: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400' },
+      payment: { label: 'Cancelled', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
+      fulfillment: { label: 'Cancelled', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
+      shipping: { label: 'Cancelled', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' },
     };
   }
   return {
-    payment: { label: 'Pending', cls: 'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-white' },
-    fulfillment: { label: 'Unfulfilled', cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' },
-    shipping: { label: 'Processing', cls: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300' },
+    payment: { label: 'Pending', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
+    fulfillment: { label: 'Unfulfilled', cls: 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-300' },
+    shipping: { label: 'Label created', cls: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' },
   };
 }
 
@@ -59,9 +59,9 @@ export function AdminOrdersView({
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   // Create order modal state
-  const [customerName, setCustomerName] = useState('Sokha Meas');
-  const [customerEmail, setCustomerEmail] = useState('demo@clothesshop.com');
-  const [shippingAddress, setShippingAddress] = useState('St. 240, Daun Penh');
+  const [customerName, setCustomerName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [orderQty, setOrderQty] = useState(1);
   const [orderStatus, setOrderStatus] = useState('PAID');
@@ -211,67 +211,79 @@ export function AdminOrdersView({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] text-[13px] font-bold text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 transition-colors"
+            className="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#141418] text-[13px] font-bold text-slate-700 dark:text-neutral-200 hover:border-slate-400 transition-colors"
           >
-            Export CSV
+            Export
           </button>
           <button
             type="button"
             onClick={onOpenCreateModal}
-            className="px-4 py-2 rounded-lg bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] text-[13px] font-bold transition-colors shadow-xs"
+            className="px-4 py-2 rounded-lg bg-[#FF7A00] hover:bg-[#D44016] text-white text-[13px] font-bold transition-colors shadow-xs"
           >
-            + Create order
+            Create order
           </button>
         </div>
       </div>
 
       {/* 4-Column KPI Summary Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418]">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <div className="p-4 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-[#141418]">
+          <p className="text-xs font-bold text-slate-800 dark:text-neutral-200">
             Total orders
           </p>
-          <p className="text-[26px] font-extrabold tracking-tight text-neutral-900 dark:text-white mt-2 tabular-nums">
+          <p className="text-[11px] text-slate-400 dark:text-neutral-500">
+            Total orders received
+          </p>
+          <p className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-2 tabular-nums">
             {metrics.totalCount.toLocaleString()}
           </p>
-          <p className="text-xs font-semibold text-neutral-900 dark:text-white mt-1">
-            +12% <span className="text-neutral-400 font-normal">vs last month</span>
+          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
+            +12% <span className="text-slate-400 font-normal">vs last month</span>
           </p>
         </div>
 
-        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418]">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <div className="p-4 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-[#141418]">
+          <p className="text-xs font-bold text-slate-800 dark:text-neutral-200">
             Revenue
           </p>
-          <p className="text-[26px] font-extrabold tracking-tight text-neutral-900 dark:text-white mt-2 tabular-nums">
+          <p className="text-[11px] text-slate-400 dark:text-neutral-500">
+            Total sales from orders
+          </p>
+          <p className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-2 tabular-nums">
             {formatCurrency(metrics.revenue)}
           </p>
-          <p className="text-xs font-semibold text-neutral-900 dark:text-white mt-1">
-            +$1,234 <span className="text-neutral-400 font-normal">vs last month</span>
+          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
+            +$1,234 <span className="text-slate-400 font-normal">vs last month</span>
           </p>
         </div>
 
-        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418]">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Average order value
+        <div className="p-4 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-[#141418]">
+          <p className="text-xs font-bold text-slate-800 dark:text-neutral-200">
+            Average Order Value
           </p>
-          <p className="text-[26px] font-extrabold tracking-tight text-neutral-900 dark:text-white mt-2 tabular-nums">
+          <p className="text-[11px] text-slate-400 dark:text-neutral-500">
+            Average revenue per order
+          </p>
+          <p className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-2 tabular-nums">
             {formatCurrency(metrics.aov)}
           </p>
-          <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-1">
+          <p className="text-xs font-semibold text-slate-500 dark:text-neutral-400 mt-1">
             Per completed checkout
           </p>
         </div>
 
-        <div className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-[#111113] dark:bg-[#1C1C22] text-white">
-          <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-            Unfulfilled orders
+        <div className="p-4 rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-[#141418]">
+          <p className="text-xs font-bold text-slate-800 dark:text-neutral-200">
+            Unfulfilled Orders
           </p>
-          <p className="text-[26px] font-extrabold tracking-tight text-white mt-2 tabular-nums">
+          <p className="text-[11px] text-slate-400 dark:text-neutral-500">
+            Orders awaiting fulfillment
+          </p>
+          <p className="text-[26px] font-extrabold tracking-tight text-slate-900 dark:text-white mt-2 tabular-nums">
             {metrics.unfulfilled}
           </p>
-          <p className="text-xs font-semibold text-neutral-300 mt-1">
-            Ready to pack &amp; ship
+          <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-1">
+            {metrics.unfulfilled} orders pending
           </p>
         </div>
       </div>
@@ -289,8 +301,8 @@ export function AdminOrdersView({
                   onClick={() => setFilterTab(tab.key)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     active
-                      ? 'bg-[#111113] dark:bg-white text-white dark:text-[#111113]'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5'
+                      ? 'bg-slate-100 dark:bg-[#1C1C22] text-slate-900 dark:text-white border border-slate-200 dark:border-neutral-700'
+                      : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-white/5'
                   }`}
                 >
                   {tab.label}
@@ -505,8 +517,8 @@ export function AdminOrdersView({
                       onClick={() => handleUpdateStatus(activeOrder.id, st)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                         activeOrder.status === st
-                          ? 'bg-[#111113] dark:bg-white text-white dark:text-[#111113]'
-                          : 'border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400'
+                          ? 'bg-[#FF7A00] text-white'
+                          : 'border border-slate-200 dark:border-neutral-700 text-slate-700 dark:text-neutral-200 hover:border-[#FF7A00]'
                       }`}
                     >
                       {st}
@@ -548,7 +560,8 @@ export function AdminOrdersView({
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
+                  placeholder="Sokha Meas"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
                 />
               </div>
               <div>
@@ -558,7 +571,8 @@ export function AdminOrdersView({
                   required
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
+                  placeholder="customer@example.com"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
                 />
               </div>
               <div>
@@ -568,7 +582,8 @@ export function AdminOrdersView({
                   required
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
+                  placeholder="St. 240, Daun Penh, Phnom Penh"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
                 />
               </div>
               <div>
@@ -621,7 +636,7 @@ export function AdminOrdersView({
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-4 py-2 rounded-lg bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] font-bold"
+                  className="px-4 py-2 rounded-lg bg-[#FF7A00] hover:bg-[#D44016] text-white font-bold transition-colors"
                 >
                   {creating ? 'Creating...' : 'Create order'}
                 </button>

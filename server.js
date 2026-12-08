@@ -194,49 +194,14 @@ function createStore() {
   const users = [
     {
       id: 1,
-      email: 'admin@clothesshop.com',
-      password: 'Admin123!',
+      username: process.env.ADMIN_USERNAME || 'admin',
+      email: process.env.ADMIN_EMAIL || 'admin@clothesshop.com',
+      password: process.env.ADMIN_PASSWORD || 'admin123',
       fullName: 'Clothes Shop Admin',
       role: 'ROLE_ADMIN',
       title: 'Store Manager',
       enabled: true,
       createdAt: '2026-06-12T08:30:00Z',
-    },
-    {
-      id: 2,
-      email: 'demo@clothesshop.com',
-      password: 'Demo123!',
-      fullName: 'Sokha Meas',
-      role: 'ROLE_USER',
-      enabled: true,
-      createdAt: '2026-07-01T10:15:00Z',
-    },
-    {
-      id: 3,
-      email: 'olivia@example.com',
-      password: 'User123!',
-      fullName: 'Olivia Johnson',
-      role: 'ROLE_USER',
-      enabled: true,
-      createdAt: '2026-07-08T14:20:00Z',
-    },
-    {
-      id: 4,
-      email: 'ethan@example.com',
-      password: 'User123!',
-      fullName: 'Ethan Carter',
-      role: 'ROLE_USER',
-      enabled: true,
-      createdAt: '2026-07-10T09:10:00Z',
-    },
-    {
-      id: 5,
-      email: 'sophia@example.com',
-      password: 'User123!',
-      fullName: 'Sophia Martinez',
-      role: 'ROLE_USER',
-      enabled: true,
-      createdAt: '2026-07-14T16:45:00Z',
     },
   ];
 
@@ -306,7 +271,7 @@ function createStore() {
     {
       id: 10425,
       userId: 2,
-      customerEmail: 'demo@clothesshop.com',
+      customerEmail: 'sokha@clothesshop.com',
       shippingName: 'Alex Mercer',
       shippingAddress: 'Street 63, Tonle Bassac',
       shippingCity: 'Phnom Penh',
@@ -323,7 +288,7 @@ function createStore() {
     {
       id: 10424,
       userId: 2,
-      customerEmail: 'demo@clothesshop.com',
+      customerEmail: 'sokha@clothesshop.com',
       shippingName: 'Jordan Lee',
       shippingAddress: 'Toul Kork Ave 12',
       shippingCity: 'Phnom Penh',
@@ -387,7 +352,7 @@ function createStore() {
     {
       id: 10420,
       userId: 2,
-      customerEmail: 'demo@clothesshop.com',
+      customerEmail: 'sokha@clothesshop.com',
       shippingName: 'Casey Taylor',
       shippingAddress: 'Koh Pich St 5',
       shippingCity: 'Phnom Penh',
@@ -443,7 +408,7 @@ function createStore() {
     {
       id: 1,
       orderId: 10424,
-      customerEmail: 'demo@clothesshop.com',
+      customerEmail: 'sokha@clothesshop.com',
       reason: 'Need size 8Y exchange for Kids Soft Fleece Crewneck',
       status: 'REQUESTED',
       createdAt: '2026-07-23T06:00:00Z',
@@ -501,10 +466,44 @@ function makeToken(user) {
   return 'cs.' + Buffer.from(JSON.stringify(payload)).toString('base64url');
 }
 
+function parseCookies(cookieHeader) {
+  const out = {};
+  if (!cookieHeader) return out;
+  for (const part of String(cookieHeader).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return out;
+}
+
+function setSessionCookie(res, token) {
+  const isHttps = Boolean(process.env.APP_URL && process.env.APP_URL.startsWith('https://')) || process.env.NODE_ENV === 'production';
+  res.cookie('cs_session', token, {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? 'none' : 'lax',
+    partitioned: isHttps,
+    maxAge: 86400000,
+    path: '/',
+  });
+}
+
+function resolveBaseUrl(req) {
+  if (process.env.APP_URL && process.env.APP_URL.trim()) {
+    return process.env.APP_URL.trim().replace(/\/+$/, '');
+  }
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`).split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
 function readUserFromReq(req) {
   const header = req.headers.authorization || '';
-  if (!header.startsWith('Bearer ')) return null;
-  const token = header.slice(7).trim();
+  const bearer = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const cookies = parseCookies(req.headers.cookie);
+  const token = bearer || cookies.cs_session || '';
   if (!token) return null;
   try {
     const raw = token.startsWith('cs.') ? token.slice(3) : token.split('.')[1] || '';
@@ -577,6 +576,7 @@ function buildCartResponse(userId) {
 // Express App
 // ---------------------------------------------------------------------------
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '4mb' }));
 
 // Optional proxy to live Spring Boot backend when SPRING_BOOT_URL is set
@@ -613,24 +613,37 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'clothes-shop-api', mode: SPRING_BOOT_URL ? 'proxy' : 'embedded' });
 });
 
-// Auth
-app.post('/api/auth/login', (req, res) => {
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const user = store.users.find((u) => u.email.toLowerCase() === email && u.password === password);
-  if (!user) {
-    return res.status(401).json({ message: 'Invalid email or password' });
-  }
-  if (!user.enabled) {
-    return res.status(403).json({ message: 'Account disabled' });
-  }
-  return res.json({
-    token: makeToken(user),
+function buildAuthPayload(user) {
+  const token = makeToken(user);
+  return {
+    token,
     userId: user.id,
     email: user.email,
     fullName: user.fullName,
     role: user.role,
-  });
+    authProvider: user.authProvider || 'local',
+  };
+}
+
+// Auth
+app.post('/api/auth/login', (req, res) => {
+  const identifier = String(req.body?.email || req.body?.username || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const user = store.users.find(
+    (u) =>
+      ((u.username && u.username.toLowerCase() === identifier) ||
+        u.email.toLowerCase() === identifier) &&
+      u.password === password
+  );
+  if (!user) {
+    return res.status(401).json({ message: 'Invalid username/email or password' });
+  }
+  if (!user.enabled) {
+    return res.status(403).json({ message: 'Account disabled' });
+  }
+  const payload = buildAuthPayload(user);
+  setSessionCookie(res, payload.token);
+  return res.json(payload);
 });
 
 app.post('/api/auth/register', (req, res) => {
@@ -652,18 +665,134 @@ app.post('/api/auth/register', (req, res) => {
     password,
     fullName,
     role: 'ROLE_USER',
+    authProvider: 'local',
     enabled: true,
     createdAt: new Date().toISOString(),
   };
   store.users.push(user);
-  return res.json({
-    token: makeToken(user),
-    userId: user.id,
-    email: user.email,
-    fullName: user.fullName,
-    role: user.role,
-  });
+  const payload = buildAuthPayload(user);
+  setSessionCookie(res, payload.token);
+  return res.json(payload);
 });
+
+app.get('/api/auth/me', (req, res) => {
+  const user = readUserFromReq(req);
+  if (!user || !user.enabled) {
+    return res.status(401).json({ message: 'Not authenticated' });
+  }
+  return res.json(buildAuthPayload(user));
+});
+
+app.post('/api/auth/logout', (_req, res) => {
+  res.clearCookie('cs_session', { path: '/' });
+  return res.status(204).end();
+});
+
+app.get('/api/auth/google/url', (req, res) => {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  if (!clientId) {
+    return res.status(400).json({
+      message: 'Google OAuth2 is not configured yet. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment settings.',
+    });
+  }
+  const redirectUri = `${resolveBaseUrl(req)}/api/auth/google/callback`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: 'openid email profile',
+    access_type: 'offline',
+    prompt: 'select_account',
+  });
+  return res.json({ url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}` });
+});
+
+async function handleGoogleCallback(req, res) {
+  const escapeHtml = (str) =>
+    String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  try {
+    const errParam = String(req.query.error || '').trim();
+    if (errParam) {
+      throw new Error('Google sign-in was cancelled.');
+    }
+    const code = String(req.query.code || '').trim();
+    if (!code) {
+      throw new Error('Missing Google authorization code.');
+    }
+    const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+    if (!clientId || !clientSecret) {
+      throw new Error('Google OAuth2 credentials are missing on the server.');
+    }
+    const redirectUri = `${resolveBaseUrl(req)}/api/auth/google/callback`;
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }).toString(),
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      throw new Error(tokenData.error_description || 'Google token exchange failed.');
+    }
+
+    const userRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const profile = await userRes.json();
+    if (!userRes.ok || !profile.email) {
+      throw new Error('Unable to read Google account profile.');
+    }
+
+    const email = String(profile.email).trim().toLowerCase();
+    const fullName = String(profile.name || email.split('@')[0]).trim();
+    let user = store.users.find((u) => u.email.toLowerCase() === email);
+    if (!user) {
+      user = {
+        id: store.nextUserId++,
+        email,
+        password: null,
+        fullName,
+        role: 'ROLE_USER',
+        authProvider: 'google',
+        enabled: true,
+        createdAt: new Date().toISOString(),
+      };
+      store.users.push(user);
+    } else if (!user.enabled) {
+      throw new Error('This account has been disabled.');
+    } else if (user.role === 'ROLE_USER') {
+      user.fullName = fullName;
+      user.authProvider = 'google';
+    }
+
+    const payload = buildAuthPayload(user);
+    setSessionCookie(res, payload.token);
+    return res.send(`<!doctype html><html><body><script>
+      if (window.opener) {
+        window.opener.postMessage({ type: 'OAUTH_AUTH_SUCCESS', auth: ${JSON.stringify(payload)} }, '*');
+        window.close();
+      } else {
+        window.location.href = '/';
+      }
+    </script><p>Authentication successful. This window will close automatically.</p></body></html>`);
+  } catch (err) {
+    const safeMsg = escapeHtml(err.message || 'Google sign-in failed');
+    return res.status(400).send(`<!doctype html><html><body><script>
+      if (window.opener) {
+        window.opener.postMessage({ type: 'OAUTH_AUTH_ERROR', message: ${JSON.stringify(safeMsg)} }, '*');
+        window.close();
+      }
+    </script><p>${safeMsg}</p></body></html>`);
+  }
+}
+
+app.get(['/api/auth/google/callback', '/api/auth/google/callback/'], handleGoogleCallback);
 
 // Public Catalog
 app.get('/api/categories', (_req, res) => {
@@ -984,7 +1113,7 @@ app.post('/api/admin/orders', (req, res) => {
   const order = {
     id: store.nextOrderId++,
     userId: 2,
-    customerEmail: String(body.customerEmail || 'demo@clothesshop.com').trim(),
+    customerEmail: String(body.customerEmail || 'sokha@clothesshop.com').trim(),
     shippingName: String(body.shippingName || 'Walk-in Customer').trim(),
     shippingAddress: String(body.shippingAddress || 'Phnom Penh Boutique').trim(),
     shippingCity: String(body.shippingCity || 'Phnom Penh').trim(),
@@ -1026,6 +1155,82 @@ app.patch('/api/admin/customers/:id', (req, res) => {
   if (!user) return res.status(404).json({ message: 'Customer not found' });
   if (req.body?.enabled !== undefined) user.enabled = Boolean(req.body.enabled);
   res.json({ id: user.id, email: user.email, fullName: user.fullName, enabled: user.enabled, createdAt: user.createdAt });
+});
+
+app.get('/api/admin/staff', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const list = store.users
+    .filter((u) => u.role === 'ROLE_ADMIN')
+    .map(({ id, email, fullName, title, enabled, createdAt }) => ({
+      id,
+      email,
+      fullName,
+      title: title || 'Admin',
+      enabled,
+      createdAt,
+    }));
+  res.json(list);
+});
+
+app.post('/api/admin/staff', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const fullName = String(req.body?.fullName || '').trim();
+  const title = String(req.body?.title || 'Store Staff').trim();
+  if (!email || !password || !fullName) {
+    return res.status(400).json({ message: 'Full name, email, and password are required' });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ message: 'Password must be at least 6 characters' });
+  }
+  if (store.users.some((u) => u.email.toLowerCase() === email)) {
+    return res.status(409).json({ message: 'Email already registered' });
+  }
+  const staffUser = {
+    id: store.nextUserId++,
+    email,
+    password,
+    fullName,
+    role: 'ROLE_ADMIN',
+    title,
+    enabled: true,
+    createdAt: new Date().toISOString(),
+  };
+  store.users.push(staffUser);
+  res.json({
+    id: staffUser.id,
+    email: staffUser.email,
+    fullName: staffUser.fullName,
+    title: staffUser.title,
+    enabled: staffUser.enabled,
+    createdAt: staffUser.createdAt,
+  });
+});
+
+app.patch('/api/admin/staff/:id', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const user = store.users.find((u) => u.id === Number(req.params.id) && u.role === 'ROLE_ADMIN');
+  if (!user) return res.status(404).json({ message: 'Staff account not found' });
+  if (req.body?.title && String(req.body.title).trim()) {
+    user.title = String(req.body.title).trim();
+  }
+  if (req.body?.enabled !== undefined) {
+    const nextEnabled = Boolean(req.body.enabled);
+    const enabledCount = store.users.filter((u) => u.role === 'ROLE_ADMIN' && u.enabled).length;
+    if (!nextEnabled && enabledCount <= 1 && user.enabled) {
+      return res.status(400).json({ message: 'Cannot disable the last active admin' });
+    }
+    user.enabled = nextEnabled;
+  }
+  res.json({
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+    title: user.title || 'Admin',
+    enabled: user.enabled,
+    createdAt: user.createdAt,
+  });
 });
 
 app.get('/api/admin/inventory', (req, res) => {

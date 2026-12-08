@@ -188,7 +188,7 @@ export function AdminProductsView({
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] text-[13px] font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FF7A00] hover:bg-[#D44016] text-white text-[13px] font-bold transition-colors shadow-xs"
           >
             <PlusIcon className="w-4 h-4" />
             <span>Add clothes</span>
@@ -196,8 +196,8 @@ export function AdminProductsView({
         </div>
       </div>
 
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] overflow-hidden">
-        <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="rounded-xl border border-slate-200/90 dark:border-neutral-800 bg-white dark:bg-[#141418] overflow-hidden">
+        <div className="p-3 border-b border-slate-200/80 dark:border-neutral-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-1.5 flex-wrap">
             {['ALL', 'WOMEN', 'MEN', 'KIDS', 'UNISEX'].map((g) => (
               <button
@@ -206,8 +206,8 @@ export function AdminProductsView({
                 onClick={() => setGenderFilter(g)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   genderFilter === g
-                    ? 'bg-[#111113] dark:bg-white text-white dark:text-[#111113]'
-                    : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'bg-slate-100 dark:bg-[#1C1C22] text-slate-900 dark:text-white border border-slate-200 dark:border-neutral-700'
+                    : 'text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {g === 'ALL' ? 'All' : formatGenderLabel(g)}
@@ -281,8 +281,8 @@ export function AdminProductsView({
                       <span
                         className={`font-bold ${
                           totalStock <= 15
-                            ? 'text-neutral-900 dark:text-white'
-                            : 'text-neutral-700 dark:text-neutral-300'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-slate-700 dark:text-neutral-300'
                         }`}
                       >
                         {totalStock} units
@@ -292,8 +292,8 @@ export function AdminProductsView({
                       <span
                         className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
                           product.active
-                            ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113]'
-                            : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-slate-100 text-slate-600 dark:bg-neutral-800 dark:text-neutral-400'
                         }`}
                       >
                         {product.active ? 'Active' : 'Archived'}
@@ -303,7 +303,7 @@ export function AdminProductsView({
                       <button
                         type="button"
                         onClick={() => openEditModal(product)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:border-[#111113] dark:hover:border-white mr-1.5"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-neutral-700 text-xs font-bold text-slate-700 dark:text-neutral-200 hover:border-[#FF7A00] mr-1.5"
                       >
                         <EditIcon className="w-3.5 h-3.5" />
                         <span>Edit</span>
@@ -312,7 +312,7 @@ export function AdminProductsView({
                         type="button"
                         onClick={() => handleDelete(product)}
                         title="Delete product"
-                        className="inline-flex items-center justify-center p-1.5 rounded-md text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                        className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         <TrashIcon className="w-3.5 h-3.5" />
                       </button>
@@ -434,7 +434,7 @@ export function AdminProductsView({
                       onClick={() => setImageUrl(img)}
                       className={`w-12 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
                         imageUrl === img
-                          ? 'border-[#111113] dark:border-white scale-105'
+                          ? 'border-[#FF7A00] scale-105'
                           : 'border-transparent opacity-75 hover:opacity-100'
                       }`}
                     >
@@ -505,7 +505,7 @@ export function AdminProductsView({
                     type="checkbox"
                     checked={featured}
                     onChange={(e) => setFeatured(e.target.checked)}
-                    className="rounded accent-[#111113] dark:accent-white"
+                    className="rounded accent-[#FF7A00]"
                   />
                   <span>Featured on home page</span>
                 </label>
@@ -514,7 +514,7 @@ export function AdminProductsView({
                     type="checkbox"
                     checked={active}
                     onChange={(e) => setActive(e.target.checked)}
-                    className="rounded accent-[#111113] dark:accent-white"
+                    className="rounded accent-[#FF7A00]"
                   />
                   <span>Active in storefront</span>
                 </label>
@@ -531,7 +531,7 @@ export function AdminProductsView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] font-bold"
+                  className="px-4 py-2 rounded-lg bg-[#FF7A00] hover:bg-[#D44016] text-white font-bold transition-colors"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save changes' : 'Create garment'}
                 </button>

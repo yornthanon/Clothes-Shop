@@ -17,9 +17,12 @@ public final class AuthDtos {
     }
 
     public record LoginRequest(
-            @Email @NotBlank String email,
+            @NotBlank String email,
             @NotBlank String password
     ) {
+    }
+
+    public record GoogleUrlResponse(String url) {
     }
 
     public record AuthResponse(

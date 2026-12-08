@@ -42,7 +42,7 @@ export function CartDrawer({ open, onClose }) {
                   onClose();
                   navigate('/login');
                 }}
-                className="mt-4 px-5 py-2.5 rounded-xl bg-[#111113] dark:bg-white text-white dark:text-[#111113] text-xs font-semibold"
+                className="mt-4 px-5 py-2.5 rounded-lg bg-[#FA5A38] hover:bg-[#E04726] text-white text-xs font-semibold transition-colors"
               >
                 Sign in
               </button>
@@ -61,7 +61,7 @@ export function CartDrawer({ open, onClose }) {
                   onClose();
                   navigate('/shop');
                 }}
-                className="mt-4 px-5 py-2.5 rounded-xl bg-[#111113] dark:bg-white text-white dark:text-[#111113] text-xs font-semibold"
+                className="mt-4 px-5 py-2.5 rounded-lg bg-[#FA5A38] hover:bg-[#E04726] text-white text-xs font-semibold transition-colors"
               >
                 Browse Clothes
               </button>
@@ -75,6 +75,7 @@ export function CartDrawer({ open, onClose }) {
                 <img
                   src={item.imageUrl || '/images/prod-cotton-tee.jpg'}
                   alt={item.productName}
+                  referrerPolicy="no-referrer"
                   className="w-16 h-20 rounded-lg object-cover bg-neutral-100 dark:bg-neutral-800 shrink-0"
                 />
                 <div className="flex-1 min-w-0">
@@ -86,7 +87,7 @@ export function CartDrawer({ open, onClose }) {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       aria-label="Remove item"
-                      className="text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                      className="text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                     >
                       <TrashIcon className="w-3.5 h-3.5" />
                     </button>
@@ -103,7 +104,7 @@ export function CartDrawer({ open, onClose }) {
                             ? updateQuantity(item.id, item.quantity - 1)
                             : removeItem(item.id)
                         }
-                        className="px-2 py-0.5 text-xs font-semibold"
+                        className="px-2 py-0.5 text-xs font-semibold hover:text-[#FA5A38] transition-colors"
                       >
                         −
                       </button>
@@ -113,7 +114,7 @@ export function CartDrawer({ open, onClose }) {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="px-2 py-0.5 text-xs font-semibold"
+                        className="px-2 py-0.5 text-xs font-semibold hover:text-[#FA5A38] transition-colors"
                       >
                         +
                       </button>
@@ -143,7 +144,7 @@ export function CartDrawer({ open, onClose }) {
                   onClose();
                   navigate('/cart');
                 }}
-                className="py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
+                className="py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1E1E24] hover:border-[#FA5A38] text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition-colors"
               >
                 View Bag
               </button>
@@ -153,7 +154,7 @@ export function CartDrawer({ open, onClose }) {
                   onClose();
                   navigate('/checkout');
                 }}
-                className="py-2.5 rounded-xl bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] text-xs font-semibold"
+                className="py-2.5 rounded-xl bg-[#FA5A38] hover:bg-[#E04726] text-white text-xs font-semibold transition-colors"
               >
                 Checkout
               </button>

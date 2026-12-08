@@ -78,10 +78,10 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
       : 'All Clothes';
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-neutral-200 dark:border-neutral-800">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-900 dark:text-white">
+          <p className="text-xs font-semibold text-[#FA5A38]">
             Clothes Shop Catalog
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-900 dark:text-white mt-1">
@@ -95,14 +95,14 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by garment..."
-            className="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#141418] text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-[#111113] dark:focus:border-white"
+            className="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#141418] text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#FA5A38]/20 focus:border-[#FA5A38]"
           />
 
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="Sort products"
-            className="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] text-xs font-semibold text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-[#111113] dark:focus:border-white"
+            className="px-3.5 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] text-xs font-semibold text-neutral-800 dark:text-neutral-200 focus:outline-none focus:ring-2 focus:ring-[#FA5A38]/20 focus:border-[#FA5A38]"
           >
             <option value="featured">Featured order</option>
             <option value="price-asc">Price: Low to High</option>
@@ -117,10 +117,10 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               category === 'all'
-                ? 'bg-[#111113] dark:bg-white text-white dark:text-[#111113]'
-                : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16161B] text-neutral-600 dark:text-neutral-300'
+                ? 'bg-[#FA5A38] text-white'
+                : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16161B] text-neutral-600 dark:text-neutral-300 hover:border-[#FA5A38]/60'
             }`}
           >
             All Categories
@@ -130,10 +130,10 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
               key={cat.id}
               type="button"
               onClick={() => setCategory(cat.slug)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 category === cat.slug
-                  ? 'bg-[#111113] dark:bg-white text-white dark:text-[#111113]'
-                  : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16161B] text-neutral-600 dark:text-neutral-300'
+                  ? 'bg-[#FA5A38] text-white'
+                  : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#16161B] text-neutral-600 dark:text-neutral-300 hover:border-[#FA5A38]/60'
               }`}
             >
               {cat.name}
@@ -141,7 +141,7 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-[#141418]">
           {['ALL', 'WOMEN', 'MEN', 'KIDS'].map((g) => (
             <button
               key={g}
@@ -151,10 +151,10 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
                 if (g === 'ALL') navigate('/shop');
                 else navigate(`/${g.toLowerCase()}`);
               }}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 gender === g
-                  ? 'text-neutral-900 dark:text-white bg-neutral-200 dark:bg-neutral-800'
-                  : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#1C1C22] text-[#FA5A38] shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               }`}
             >
               {g === 'ALL' ? 'All' : g.charAt(0) + g.slice(1).toLowerCase()}
@@ -170,7 +170,7 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="my-16 text-center rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 p-12">
+        <div className="my-16 text-center rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/70 dark:bg-[#141418] p-12">
           <p className="text-base font-semibold text-neutral-900 dark:text-white">
             No matching clothes found
           </p>
@@ -184,7 +184,7 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
               setGender('ALL');
               setQuery('');
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-[#111113] dark:bg-white text-white dark:text-[#111113] text-xs font-semibold"
+            className="mt-4 px-5 py-2 rounded-lg bg-[#FA5A38] hover:bg-[#E04726] text-white text-xs font-semibold transition-colors"
           >
             Reset Filters
           </button>
@@ -196,6 +196,6 @@ export function ShopPage({ presetGender = '', onCartAdded }) {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

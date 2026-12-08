@@ -1,51 +1,32 @@
 const BASE = import.meta.env.VITE_API_URL || '';
 
-const TOKEN_KEY = 'clothesshop_token';
-const USER_KEY = 'clothesshop_user';
+let inMemoryToken = '';
+let inMemoryUser = null;
 
 export function getToken() {
-  try {
-    return window.localStorage.getItem(TOKEN_KEY) || '';
-  } catch {
-    return '';
-  }
+  return inMemoryToken;
 }
 
 export function getStoredUser() {
-  try {
-    const raw = window.localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+  return inMemoryUser;
 }
 
 export function setAuthSession(authData) {
-  try {
-    if (authData && authData.token) {
-      window.localStorage.setItem(TOKEN_KEY, authData.token);
-      window.localStorage.setItem(
-        USER_KEY,
-        JSON.stringify({
-          userId: authData.userId,
-          email: authData.email,
-          fullName: authData.fullName,
-          role: authData.role,
-        })
-      );
-    }
-  } catch {
-    // ignore storage quota errors
+  if (authData && authData.token) {
+    inMemoryToken = authData.token;
+    inMemoryUser = {
+      userId: authData.userId,
+      email: authData.email,
+      fullName: authData.fullName,
+      role: authData.role,
+      authProvider: authData.authProvider || 'local',
+    };
   }
 }
 
 export function clearAuthSession() {
-  try {
-    window.localStorage.removeItem(TOKEN_KEY);
-    window.localStorage.removeItem(USER_KEY);
-  } catch {
-    // ignore
-  }
+  inMemoryToken = '';
+  inMemoryUser = null;
 }
 
 export async function apiRequest(path, options = {}) {
@@ -61,6 +42,7 @@ export async function apiRequest(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
     method: options.method || 'GET',
     headers,
+    credentials: 'include',
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
 

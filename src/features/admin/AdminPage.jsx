@@ -11,6 +11,7 @@ import {
   AdminInventoryView,
   AdminMarketingView,
   AdminReturnsView,
+  AdminStaffView,
 } from './AdminOpsViews.jsx';
 import { AdminOrdersView } from './AdminOrdersView.jsx';
 import { AdminProductsView } from './AdminProductsView.jsx';
@@ -26,13 +27,14 @@ export function AdminPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [staffList, setStaffList] = useState([]);
   const [inventory, setInventory] = useState([]);
   const [promotions, setPromotions] = useState([]);
   const [returnsList, setReturnsList] = useState([]);
   const [analytics, setAnalytics] = useState(null);
 
-  const [email, setEmail] = useState('admin@clothesshop.com');
-  const [password, setPassword] = useState('Admin123!');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
@@ -44,6 +46,7 @@ export function AdminPage() {
         prodRes,
         catRes,
         custRes,
+        staffRes,
         invRes,
         promoRes,
         retRes,
@@ -53,6 +56,7 @@ export function AdminPage() {
         apiRequest('/api/admin/products'),
         apiRequest('/api/admin/categories'),
         apiRequest('/api/admin/customers'),
+        apiRequest('/api/admin/staff'),
         apiRequest('/api/admin/inventory'),
         apiRequest('/api/admin/promotions'),
         apiRequest('/api/admin/returns'),
@@ -62,6 +66,7 @@ export function AdminPage() {
       setProducts(prodRes || []);
       setCategories(catRes || []);
       setCustomers(custRes || []);
+      setStaffList(staffRes || []);
       setInventory(invRes || []);
       setPromotions(promoRes || []);
       setReturnsList(retRes || []);
@@ -80,7 +85,7 @@ export function AdminPage() {
     setAuthError('');
     setSigningIn(true);
     try {
-      const logged = await login(email, password);
+      const logged = await login(username, password);
       if (logged.role !== 'ROLE_ADMIN') {
         logout();
         setAuthError('This account does not have Admin permissions.');
@@ -94,17 +99,22 @@ export function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F4F4F6] dark:bg-[#0B0B0D] text-neutral-900 dark:text-neutral-100">
-        <div className="w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] p-7 shadow-sm space-y-5 animate-fade-up">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F8F9FB] dark:bg-[#0B0B0D] text-slate-900 dark:text-neutral-100">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#141418] p-7 shadow-sm space-y-5 animate-fade-up">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-[#111113] dark:bg-white text-white dark:text-[#111113] flex items-center justify-center text-xs font-extrabold">
-                CS
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF7A00] to-[#FA5A38] text-white flex items-center justify-center shadow-xs">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="3" y="3" width="8" height="8" rx="2" />
+                  <rect x="13" y="3" width="8" height="8" rx="2" />
+                  <rect x="3" y="13" width="8" height="8" rx="2" />
+                  <rect x="13" y="13" width="8" height="8" rx="2" />
+                </svg>
               </span>
               <div>
                 <h1 className="text-lg font-extrabold tracking-tight">Clothes Shop Admin</h1>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  E-Commerce Operations Console
+                <p className="text-xs text-slate-500 dark:text-neutral-400">
+                  Store Management Dashboard
                 </p>
               </div>
             </div>
@@ -112,53 +122,61 @@ export function AdminPage() {
           </div>
 
           {user && user.role !== 'ROLE_ADMIN' && (
-            <div className="p-3 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white border border-neutral-300 dark:border-neutral-700 text-xs font-semibold">
-              Signed in as customer ({user.email}). Sign in with an Admin account to access this console.
+            <div className="p-3 rounded-lg bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200 dark:border-amber-900 text-xs font-semibold">
+              Signed in as customer ({user.email}). Sign in with an Admin username to access this dashboard.
             </div>
           )}
 
           {authError && (
-            <div className="p-3 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white border border-neutral-300 dark:border-neutral-700 text-xs font-semibold">
+            <div className="p-3 rounded-lg bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-900 text-xs font-semibold">
               {authError}
             </div>
           )}
 
           <form onSubmit={handleAdminSignIn} className="space-y-3.5 text-xs">
             <div>
-              <label className="block font-bold mb-1">Admin email</label>
+              <label className="block font-bold mb-1 text-slate-700 dark:text-neutral-200">
+                Username
+              </label>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="admin"
+                autoComplete="username"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22] focus:outline-none focus:border-[#FF7A00]"
               />
             </div>
             <div>
-              <label className="block font-bold mb-1">Password</label>
+              <label className="block font-bold mb-1 text-slate-700 dark:text-neutral-200">
+                Password
+              </label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22]"
+                placeholder="••••••••"
+                autoComplete="current-password"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-neutral-700 bg-white dark:bg-[#1C1C22] focus:outline-none focus:border-[#FF7A00]"
               />
             </div>
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full py-2.5 rounded-lg bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] font-bold transition-colors"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FA6418] hover:from-[#F27000] hover:to-[#E85810] text-white font-bold transition-colors disabled:opacity-60 shadow-xs"
             >
               {signingIn ? 'Signing in...' : 'Sign in to Admin Dashboard'}
             </button>
           </form>
 
-          <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs text-neutral-500">
-            <span>Demo: admin@clothesshop.com / Admin123!</span>
+          <div className="pt-2 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
+            <span>Admin access required</span>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="font-bold text-neutral-900 dark:text-white hover:underline"
+              className="font-bold text-slate-900 dark:text-white hover:text-[#FF7A00] transition-colors"
             >
               Back to store
             </button>
@@ -249,6 +267,10 @@ export function AdminPage() {
         <AdminCustomersView customers={customers} onRefresh={loadAllAdminData} />
       )}
 
+      {activeView === 'staff' && (
+        <AdminStaffView staffList={staffList} onRefresh={loadAllAdminData} />
+      )}
+
       {activeView === 'marketing' && (
         <AdminMarketingView promotions={promotions} onRefresh={loadAllAdminData} />
       )}
@@ -257,18 +279,13 @@ export function AdminPage() {
         <AdminReturnsView returnsList={returnsList} onRefresh={loadAllAdminData} />
       )}
 
-      {(activeView === 'dashboard' || activeView === 'analytics' || activeView === 'finances') && (
+      {activeView === 'dashboard' && (
         <AdminAnalyticsView
-          title={
-            activeView === 'finances'
-              ? 'Finances'
-              : activeView === 'analytics'
-              ? 'Analytics'
-              : 'Store Dashboard'
-          }
+          title="Dashboard"
           analytics={analytics}
           orders={orders}
           products={products}
+          categories={categories}
           onNavigateView={setActiveView}
           onQuickCreateOrder={() => {
             setActiveView('orders');

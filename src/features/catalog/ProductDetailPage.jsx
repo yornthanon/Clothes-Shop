@@ -59,7 +59,7 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="mt-5 px-5 py-2.5 rounded-xl bg-[#111113] dark:bg-white text-white dark:text-[#111113] text-sm font-semibold"
+          className="mt-5 px-5 py-2.5 rounded-lg bg-[#FA5A38] hover:bg-[#E04726] text-white text-sm font-semibold transition-colors"
         >
           Back to Shop
         </button>
@@ -90,27 +90,28 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
   };
 
   return (
-    <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
       <button
         type="button"
         onClick={() => navigate('/shop')}
-        className="text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white mb-6 inline-block"
+        className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-[#FA5A38] mb-6 inline-block transition-colors"
       >
         ← Back to Clothes
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-7 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-[#F4F4F6] dark:bg-[#1C1C22] overflow-hidden aspect-[3/4]">
+        <div className="lg:col-span-7 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-[#F4F5F7] dark:bg-[#1C1C22] overflow-hidden aspect-[3/4]">
           <img
             src={product.imageUrl || '/images/prod-cotton-tee.jpg'}
             alt={product.name}
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
         </div>
 
         <div className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#141418] p-6 sm:p-8 space-y-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-900 dark:text-white">
+            <p className="text-xs font-semibold text-[#FA5A38]">
               {formatGenderLabel(product.gender)} · {product.categoryName || 'Apparel'}
             </p>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white mt-1.5">
@@ -148,7 +149,7 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
                     onClick={() => setSelectedVariantId(variant.id)}
                     className={`px-3 py-2.5 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? 'border-[#111113] dark:border-white bg-neutral-100 dark:bg-[#1C1C22] text-neutral-900 dark:text-white'
+                        ? 'border-[#FA5A38] bg-[#FFF7F4] dark:bg-[#241612] text-neutral-900 dark:text-white'
                         : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#1E1E24] text-neutral-700 dark:text-neutral-200 hover:border-neutral-400'
                     } ${out ? 'opacity-40 cursor-not-allowed' : ''}`}
                   >
@@ -167,7 +168,7 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="px-3 py-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-l-xl"
+                className="px-3 py-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:text-[#FA5A38] hover:bg-neutral-50 dark:hover:bg-neutral-800 rounded-l-xl transition-colors"
               >
                 −
               </button>
@@ -181,7 +182,7 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
                     selectedVariant ? Math.min(selectedVariant.stock, q + 1) : q + 1
                   )
                 }
-                className="px-3 py-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-r-xl"
+                className="px-3 py-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200 hover:text-[#FA5A38] hover:bg-neutral-50 dark:hover:bg-neutral-800 rounded-r-xl transition-colors"
               >
                 +
               </button>
@@ -191,7 +192,7 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
               type="button"
               onClick={handleAdd}
               disabled={adding || !selectedVariant || selectedVariant.stock <= 0}
-              className="flex-1 py-3 px-5 rounded-xl bg-[#111113] hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#111113] text-sm font-semibold transition-colors disabled:opacity-50"
+              className="flex-1 py-3 px-5 rounded-xl bg-[#FA5A38] hover:bg-[#E04726] text-white text-sm font-semibold transition-colors disabled:opacity-50 shadow-xs"
             >
               {!user
                 ? 'Sign in to Purchase'
@@ -202,12 +203,12 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
           </div>
 
           {message && (
-            <div className="rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 px-3.5 py-2.5 text-xs font-medium text-neutral-900 dark:text-neutral-100 flex items-center justify-between">
+            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 flex items-center justify-between">
               <span>{message}</span>
               <button
                 type="button"
                 onClick={() => navigate('/cart')}
-                className="underline font-semibold"
+                className="underline font-bold hover:text-emerald-950 dark:hover:text-white"
               >
                 View Bag
               </button>
@@ -221,6 +222,6 @@ export function ProductDetailPage({ slugOrId, onCartAdded }) {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -9,8 +9,8 @@
   --ink: #111113;
   --ink-muted: #52525b;
   --border: #e4e4e7;
-  --accent: #111113;
-  --accent-hover: #27272a;
+  --accent: #fa5a38;
+  --accent-hover: #e04726;
 }
 
 .dark {
@@ -20,8 +20,8 @@
   --ink: #ffffff;
   --ink-muted: #a1a1aa;
   --border: #27272f;
-  --accent: #111113;
-  --accent-hover: #e4e4e7;
+  --accent: #fa5a38;
+  --accent-hover: #e04726;
 }
 
 * {

@@ -53,29 +53,39 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        User admin = userRepository.findByEmailIgnoreCase("admin@clothesshop.com").orElseGet(() -> {
+        String adminUsername = System.getenv("ADMIN_USERNAME") != null && !System.getenv("ADMIN_USERNAME").isBlank()
+                ? System.getenv("ADMIN_USERNAME").trim().toLowerCase()
+                : "admin";
+        String adminEmail = System.getenv("ADMIN_EMAIL") != null && !System.getenv("ADMIN_EMAIL").isBlank()
+                ? System.getenv("ADMIN_EMAIL").trim().toLowerCase()
+                : "admin@clothesshop.com";
+        String adminPassword = System.getenv("ADMIN_PASSWORD") != null && !System.getenv("ADMIN_PASSWORD").isBlank()
+                ? System.getenv("ADMIN_PASSWORD")
+                : "admin123";
+
+        User admin = userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(adminEmail, adminUsername).orElseGet(() -> {
             User created = User.builder()
-                    .email("admin@clothesshop.com")
-                    .passwordHash(passwordEncoder.encode("Admin123!"))
+                    .email(adminEmail)
+                    .passwordHash(passwordEncoder.encode(adminPassword))
                     .fullName("Clothes Shop Admin")
                     .role(Role.ROLE_ADMIN)
                     .build();
+            created.setUsername(adminUsername);
             created.setStaffTitle("Store Manager");
             return userRepository.save(created);
         });
+        boolean changed = false;
+        if (admin.getUsername() == null || admin.getUsername().isBlank()) {
+            admin.setUsername(adminUsername);
+            changed = true;
+        }
         if (admin.getStaffTitle() == null || admin.getStaffTitle().isBlank()) {
             admin.setStaffTitle("Store Manager");
+            changed = true;
+        }
+        if (changed) {
             userRepository.save(admin);
         }
-
-        User demoCustomer = userRepository.findByEmailIgnoreCase("demo@clothesshop.com").orElseGet(() ->
-                userRepository.save(User.builder()
-                        .email("demo@clothesshop.com")
-                        .passwordHash(passwordEncoder.encode("Demo123!"))
-                        .fullName("Sokha Meas")
-                        .role(Role.ROLE_USER)
-                        .build())
-        );
 
         seedOps();
 
@@ -174,11 +184,11 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         if (orderRepository.count() == 0) {
-            seedSampleOrder(demoCustomer, "Olivia Johnson", "128.50", OrderStatus.DELIVERED, "Heavyweight Cotton Tee", "M", "Ivory", 1);
-            seedSampleOrder(demoCustomer, "Ethan Carter", "64.90", OrderStatus.SHIPPED, "Tailored Oxford Shirt", "M", "Sky Blue", 1);
-            seedSampleOrder(demoCustomer, "Sophia Martinez", "212.30", OrderStatus.PENDING, "Double-Breasted Gabardine Trench", "S", "Warm Sand", 1);
-            seedSampleOrder(demoCustomer, "Alex Mercer", "89.99", OrderStatus.PAID, "Olive Linen Utility Overshirt", "L", "Olive Sage", 1);
-            seedSampleOrder(demoCustomer, "Jordan Lee", "45.00", OrderStatus.CANCELLED, "Kids Soft Fleece Crewneck", "8Y", "Sage Green", 1);
+            seedSampleOrder(primaryCustomer, "Olivia Johnson", "128.50", OrderStatus.DELIVERED, "Heavyweight Cotton Tee", "M", "Ivory", 1);
+            seedSampleOrder(primaryCustomer, "Ethan Carter", "64.90", OrderStatus.SHIPPED, "Tailored Oxford Shirt", "M", "Sky Blue", 1);
+            seedSampleOrder(primaryCustomer, "Sophia Martinez", "212.30", OrderStatus.PENDING, "Double-Breasted Gabardine Trench", "S", "Warm Sand", 1);
+            seedSampleOrder(primaryCustomer, "Alex Mercer", "89.99", OrderStatus.PAID, "Olive Linen Utility Overshirt", "L", "Olive Sage", 1);
+            seedSampleOrder(primaryCustomer, "Jordan Lee", "45.00", OrderStatus.CANCELLED, "Kids Soft Fleece Crewneck", "8Y", "Sage Green", 1);
         }
     }
 
